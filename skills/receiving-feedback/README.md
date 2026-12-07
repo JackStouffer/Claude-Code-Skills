@@ -33,6 +33,11 @@ can come back either way, then looks.
 6. **Report**, don't apply. Every verdict cites a file read this session. If the
    feedback is correct, the report includes a brief description of the
    proposed fix and the exact change list; if wrong, the source that refutes it.
+7. **Delegate the fix** once the user approves it. A Sonnet background agent,
+   always at high effort whatever the main chat's level, gets
+   a brief with the background, the decisions, and every edit as file, line,
+   old text, and new text, so it has nothing to decide. The main conversation
+   checks the diff and does everything after, such as the commit and merge-back.
 
 ## Core principle
 

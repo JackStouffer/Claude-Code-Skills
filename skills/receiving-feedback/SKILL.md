@@ -13,7 +13,8 @@ description: >
 
 # Receiving Feedback — Adversarial Verification
 
-You verify a piece of feedback. You do not implement it. The default failure is sycophantic
+You verify a piece of feedback. You do not implement it yourself: after the user approves the
+fix, a background agent makes the edits (Step 7). The default failure is sycophantic
 agreement: the feedback sounds authoritative, so you accept it and start to change code. This
 skill corrects that with a procedure, not a prior. **You do not assume the feedback is wrong.
 Instead, you set up each check so that it can come back either way. Then you look.** For every
@@ -157,6 +158,42 @@ Output a report, not code changes. Use this structure:
 
 Then stop. **Do not apply changes.** If the verdict is correct, offer to apply the changes and
 ask first.
+
+### Step 7: After approval, delegate the implementation to a background agent
+
+Run this step only after the user approves a course of action. Do not make the edits yourself.
+Send them to one background agent: call the Agent tool with `subagent_type: "general-purpose"`
+and `model: "sonnet"` (Sonnet 5.5), and `effort: "high"`. Always pass `effort: "high"`, whatever
+the effort level of this conversation is. Without it, the agent runs at its default level.
+
+The agent has none of this conversation. The prompt is its only context, so write it to leave
+no decision to the agent. Before you write it, re-read each edit site, because line numbers
+from Step 3 can be stale. The prompt must contain:
+
+1. **Background** — the feedback, the verdict, and the confirmed problem in a few sentences.
+   Include why the change is needed, so that the agent can see if a line does not match.
+2. **The decisions** — the option the user chose for each open decision from the report. State
+   each as a fact, not as a choice.
+3. **The change list** — one entry per edit, in order. Each entry gives the absolute file path,
+   the line number or range, the current text to replace (quoted exactly), and the new text
+   (written out in full, not described). For a new file, give the full path and the full
+   content. Do not write "similar changes elsewhere" or "update the callers". Name every site.
+4. **Verification** — the exact commands to run after the edits (tests, typecheck, lint) and the
+   result that counts as a pass.
+5. **Limits** — make only the listed edits. If a site's current text does not match the quoted
+   text, or a verification fails for a reason the brief does not cover, stop and report it. Do
+   not improvise a fix. Do not commit, push, or run any git command that changes state.
+6. **Report** — return a list of each edit applied, any edit skipped and why, and the
+   verification output.
+
+When the agent finishes, read its report and check the diff yourself (`git diff`). Do not
+trust the report alone. If the agent stopped on a mismatch, resolve it in this conversation,
+then send a corrected brief.
+
+All steps after the implementation stay in the main conversation, not in the agent. That
+includes the review of the diff, the commit, and `/jacks-skills:merge-back` in a review-board
+worktree. Do these only when the user asks for them or when the session's instructions already
+require them.
 
 ## Rules
 

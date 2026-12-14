@@ -36,8 +36,10 @@ can come back either way, then looks.
 7. **Delegate the fix** once the user approves it. A Sonnet background agent,
    always at high effort whatever the main chat's level, gets
    a brief with the background, the decisions, and every edit as file, line,
-   old text, and new text, so it has nothing to decide. The main conversation
-   checks the diff and does everything after, such as the commit and merge-back.
+   old text, and new text, so it has nothing to decide. The agent makes the
+   edits, runs the project's verification suite, commits, and, in a
+   review-board worktree, runs merge-back. The main conversation then checks
+   the commit.
 
 ## Core principle
 

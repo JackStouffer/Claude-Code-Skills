@@ -178,22 +178,30 @@ from Step 3 can be stale. The prompt must contain:
    the line number or range, the current text to replace (quoted exactly), and the new text
    (written out in full, not described). For a new file, give the full path and the full
    content. Do not write "similar changes elsewhere" or "update the callers". Name every site.
-4. **Verification** — the exact commands to run after the edits (tests, typecheck, lint) and the
-   result that counts as a pass.
-5. **Limits** — make only the listed edits. If a site's current text does not match the quoted
-   text, or a verification fails for a reason the brief does not cover, stop and report it. Do
-   not improvise a fix. Do not commit, push, or run any git command that changes state.
-6. **Report** — return a list of each edit applied, any edit skipped and why, and the
-   verification output.
+4. **Verification** — the project's full verification suite (tests, typecheck, lint), as exact
+   commands, and the result that counts as a pass. Find the suite in the project's
+   `CLAUDE.md`, `package.json`, `Makefile`, or CI config; do not leave it to the agent.
+5. **Commit** — after every verification passes, stage the listed edits and commit them once,
+   with the commit message you write into the brief. If a pre-commit hook fails, treat it as a
+   failed verification. Never use `--no-verify`.
+6. **Merge-back** — if this session runs in a review-board worktree
+   (`.claude/worktrees/review-<id>`, branch `review/<id>`), give its absolute path and tell the
+   agent to run `/jacks-skills:merge-back` with the Skill tool after the commit. Otherwise, tell
+   the agent to stop after the commit. The agent cannot ask the user anything. If merge-back
+   stops on a judgment call (a conflict resolution, a held lock, uncommitted changes in the
+   base's worktree), the agent stops there, releases any lock it holds, and reports. It does
+   not override a refusal.
+7. **Limits** — make only the listed edits. If a site's current text does not match the quoted
+   text, or a verification fails for a reason the brief does not cover, stop before the commit
+   and report it. Do not improvise a fix. Do not push. Run no git command that changes state
+   other than the commit and the merge-back skill.
+8. **Report** — return a list of each edit applied, any edit skipped and why, the verification
+   output, the commit hash, and the merge-back result.
 
-When the agent finishes, read its report and check the diff yourself (`git diff`). Do not
-trust the report alone. If the agent stopped on a mismatch, resolve it in this conversation,
-then send a corrected brief.
-
-All steps after the implementation stay in the main conversation, not in the agent. That
-includes the review of the diff, the commit, and `/jacks-skills:merge-back` in a review-board
-worktree. Do these only when the user asks for them or when the session's instructions already
-require them.
+When the agent finishes, read its report and check the commit yourself (`git show <hash>`, run
+from the base's worktree if merge-back removed this one). Do not trust the report alone. If the
+agent stopped on a mismatch, a failed verification, or a merge-back judgment call, resolve it in
+this conversation. Then send a corrected brief, or finish the remaining steps yourself.
 
 ## Rules
 

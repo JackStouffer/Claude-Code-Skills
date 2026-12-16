@@ -13,8 +13,7 @@ description: >
 
 # Receiving Feedback — Adversarial Verification
 
-You verify a piece of feedback. You do not implement it yourself: after the user approves the
-fix, a background agent makes the edits (Step 7). The default failure is sycophantic
+You verify a piece of feedback. You do not implement it. The default failure is sycophantic
 agreement: the feedback sounds authoritative, so you accept it and start to change code. This
 skill corrects that with a procedure, not a prior. **You do not assume the feedback is wrong.
 Instead, you set up each check so that it can come back either way. Then you look.** For every
@@ -158,50 +157,6 @@ Output a report, not code changes. Use this structure:
 
 Then stop. **Do not apply changes.** If the verdict is correct, offer to apply the changes and
 ask first.
-
-### Step 7: After approval, delegate the implementation to a background agent
-
-Run this step only after the user approves a course of action. Do not make the edits yourself.
-Send them to one background agent: call the Agent tool with `subagent_type: "general-purpose"`
-and `model: "sonnet"` (Sonnet 5.5), and `effort: "high"`. Always pass `effort: "high"`, whatever
-the effort level of this conversation is. Without it, the agent runs at its default level.
-
-The agent has none of this conversation. The prompt is its only context, so write it to leave
-no decision to the agent. Before you write it, re-read each edit site, because line numbers
-from Step 3 can be stale. The prompt must contain:
-
-1. **Background** — the feedback, the verdict, and the confirmed problem in a few sentences.
-   Include why the change is needed, so that the agent can see if a line does not match.
-2. **The decisions** — the option the user chose for each open decision from the report. State
-   each as a fact, not as a choice.
-3. **The change list** — one entry per edit, in order. Each entry gives the absolute file path,
-   the line number or range, the current text to replace (quoted exactly), and the new text
-   (written out in full, not described). For a new file, give the full path and the full
-   content. Do not write "similar changes elsewhere" or "update the callers". Name every site.
-4. **Verification** — the project's full verification suite (tests, typecheck, lint), as exact
-   commands, and the result that counts as a pass. Find the suite in the project's
-   `CLAUDE.md`, `package.json`, `Makefile`, or CI config; do not leave it to the agent.
-5. **Commit** — after every verification passes, stage the listed edits and commit them once,
-   with the commit message you write into the brief. If a pre-commit hook fails, treat it as a
-   failed verification. Never use `--no-verify`.
-6. **Merge-back** — if this session runs in a review-board worktree
-   (`.claude/worktrees/review-<id>`, branch `review/<id>`), give its absolute path and tell the
-   agent to run `/jacks-skills:merge-back` with the Skill tool after the commit. Otherwise, tell
-   the agent to stop after the commit. The agent cannot ask the user anything. If merge-back
-   stops on a judgment call (a conflict resolution, a held lock, uncommitted changes in the
-   base's worktree), the agent stops there, releases any lock it holds, and reports. It does
-   not override a refusal.
-7. **Limits** — make only the listed edits. If a site's current text does not match the quoted
-   text, or a verification fails for a reason the brief does not cover, stop before the commit
-   and report it. Do not improvise a fix. Do not push. Run no git command that changes state
-   other than the commit and the merge-back skill.
-8. **Report** — return a list of each edit applied, any edit skipped and why, the verification
-   output, the commit hash, and the merge-back result.
-
-When the agent finishes, read its report and check the commit yourself (`git show <hash>`, run
-from the base's worktree if merge-back removed this one). Do not trust the report alone. If the
-agent stopped on a mismatch, a failed verification, or a merge-back judgment call, resolve it in
-this conversation. Then send a corrected brief, or finish the remaining steps yourself.
 
 ## Rules
 

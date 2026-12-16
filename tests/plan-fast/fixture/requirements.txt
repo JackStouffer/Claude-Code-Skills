@@ -1,0 +1,5 @@
+flask==3.0.3
+redis==5.0.4
+gunicorn==22.0.0
+pytest==8.2.0
+fakeredis==2.23.2

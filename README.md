@@ -10,6 +10,7 @@ Once installed, each skill is invoked under the plugin namespace, e.g. `/jacks-s
 - `jacks-skills:design-concepts`: Generate genuinely divergent UI/UX design options instead of the same idea under different names.
 - `jacks-skills:executing-plans`: Execute an already-reviewed implementation plan with todo tracking and per-task verification.
 - `jacks-skills:feature-planner`: Write a plan file by breaking down a feature request and then asking a series of questions about the implementation.
+- `jacks-skills:plan-fast`: For a small brief with open decisions: investigate the code, ask the open questions before writing any code, then build. All in one session, with no plan file.
 - `jacks-skills:plan-splitter`: Break a large implementation plan into smaller, independently executable sub-plans, each leaving the app in a working, verifiable state.
 - `jacks-skills:test-audit`: Find low-value tests (tests no plausible bug would fail), report a verdict per test, and delete, rewrite, or merge them once approved.
 - `jacks-skills:over-engineering-review`: Review the branch's changes for complexity that exceeds the requirement, fetching the ticket or doc first and verifying each finding with a fresh `over-engineering-verifier` agent.

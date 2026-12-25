@@ -11,6 +11,7 @@ Once installed, each skill is invoked under the plugin namespace, e.g. `/jacks-s
 - `jacks-skills:executing-plans`: Execute an already-reviewed implementation plan with todo tracking and per-task verification.
 - `jacks-skills:feature-planner`: Write a plan file by breaking down a feature request and then asking a series of questions about the implementation.
 - `jacks-skills:plan-fast`: For a small brief with open decisions: investigate the code, ask the open questions before writing any code, then build. All in one session, with no plan file.
+- `jacks-skills:pair-programming`: You write the code, and the agent co-designs, breaks the work into steps, answers questions, and reviews each step when you say it is done.
 - `jacks-skills:plan-splitter`: Break a large implementation plan into smaller, independently executable sub-plans, each leaving the app in a working, verifiable state.
 - `jacks-skills:test-audit`: Find low-value tests (tests no plausible bug would fail), report a verdict per test, and delete, rewrite, or merge them once approved.
 - `jacks-skills:over-engineering-review`: Review the branch's changes for complexity that exceeds the requirement, fetching the ticket or doc first and verifying each finding with a fresh `over-engineering-verifier` agent.
@@ -36,7 +37,7 @@ Each session or agent that a button starts works in its own git worktree, at `.c
 
 ## Plan progress (mod)
 
-When `jacks-skills:executing-plans` starts a plan, a "Plan progress" pane opens. The skill sends the plan's steps and their statuses through the plugin's `update_plan_progress` tool. The pane shows a checkmark for done, a spinner for in progress, and an empty box for to do. A progress bar is at the bottom. In the fullscreen terminal and the desktop app, an animated Clawd above the steps types at a laptop while a step is in progress and cheers when the plan is done. `/plan-progress` opens the pane again after it was closed.
+When `jacks-skills:executing-plans` starts a plan, or `jacks-skills:pair-programming` has its steps agreed, a "Plan progress" pane opens. The skill sends the plan's steps and their statuses through the plugin's `update_plan_progress` tool. The pane shows a checkmark for done, a spinner for in progress, and an empty box for to do. A progress bar is at the bottom. In the fullscreen terminal and the desktop app, an animated Clawd above the steps types at a laptop while a step is in progress and cheers when the plan is done. `/plan-progress` opens the pane again after it was closed.
 
 ## Development
 

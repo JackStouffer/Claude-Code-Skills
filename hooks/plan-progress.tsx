@@ -43,7 +43,7 @@ const bar = (done: number, total: number, width: number) => {
 
 // The plugin loads one hooks module, takes one unmatched session.start, and follows $ only within a file, so
 // register.tsx registers these in its session.start and calls registerPlanProgress.
-export const PLAN_COMMAND = { name: 'plan-progress', description: 'Show the executing-plans progress pane' }
+export const PLAN_COMMAND = { name: 'plan-progress', description: 'Show the plan progress pane' }
 export const PLAN_TOOL_DEFINITION = {
   name: 'update_plan_progress',
   description:

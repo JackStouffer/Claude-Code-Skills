@@ -179,9 +179,9 @@ test('in Ghostty, the board also offers a tab per skill, which runs claude-work 
   const labels = (await ui.findAll({ type: 'Button' })).map(button => button.text)
   expect(labels).toEqual([
     'Ignore',
-    'Run receiving-code-review in Ghostty tab',
+    'Run check-fast in Ghostty tab',
     'Run receiving-feedback in Ghostty tab',
-    'Run receiving-code-review in bg agent',
+    'Run check-fast in bg agent',
     'Run receiving-feedback in bg agent',
   ])
   const [tab] = await ui.findAll({ type: 'Button', text: 'Run receiving-feedback in Ghostty tab' })
@@ -204,11 +204,11 @@ test('without claude-work, the background session runs claude', async ($, on) =>
   await $.tool.call({ tool: 'ReportFindings', findings: [FINDING] })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  const [button] = await ui.findAll({ type: 'Button', text: 'receiving-code-review' })
+  const [button] = await ui.findAll({ type: 'Button', text: 'check-fast' })
   await ui.press({ key: String(button?.key) })
 
   expect(runs.find(argv => argv[0] === '/bin/bash')).toEqual(['/bin/bash', '+m', '-ic', 'command -v claude-work'])
-  expect(runs.at(-1)?.[3]?.startsWith("claude --bg --name 'receiving-code-review: Off-by-one")).toBe(true)
+  expect(runs.at(-1)?.[3]?.startsWith("claude --bg --name 'check-fast: Off-by-one")).toBe(true)
   await ui.unmount()
 })
 
@@ -219,10 +219,10 @@ test('when the background session fails to start, a button starts a background a
   await $.tool.call({ tool: 'ReportFindings', findings: [FINDING] })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  const [button] = await ui.findAll({ type: 'Button', text: 'receiving-code-review' })
+  const [button] = await ui.findAll({ type: 'Button', text: 'check-fast' })
   await ui.press({ key: String(button?.key) })
 
-  expect(spawns[0]?.prompt).toContain('`superpowers:receiving-code-review`')
+  expect(spawns[0]?.prompt).toContain('`jacks-skills:check-fast`')
   expect(spawns[0]?.prompt).toContain('Off-by-one drops the last row')
   expect(spawns[0]?.prompt).toContain('`jacks-skills:merge-back`')
   // The agent reuses the worktree the background session would have had.
@@ -259,7 +259,7 @@ test('a send that throws says why in a toast, and removes the worktree it added'
   await $.tool.call({ tool: 'ReportFindings', findings: [FINDING] })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  const [button] = await ui.findAll({ type: 'Button', text: 'receiving-code-review' })
+  const [button] = await ui.findAll({ type: 'Button', text: 'check-fast' })
   await ui.press({ key: String(button?.key) })
 
   expect(toasts.at(-1)?.startsWith('Send failed: ')).toBe(true)

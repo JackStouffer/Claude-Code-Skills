@@ -12,15 +12,15 @@ const findings = atom({ plugin: 'jacks-skills', key: 'findings' } as const, [])
 const INSTRUCTED_SKILLS = new Set(['ce-code-review', 'ce-doc-review', 'ponytail-review', 'ponytail-audit'])
 
 const FEEDBACK = 'jacks-skills:receiving-feedback'
-const CODE_REVIEW = 'superpowers:receiving-code-review'
+const CHECK_FAST = 'jacks-skills:check-fast'
 const SEND_BUTTONS = [
   { skill: FEEDBACK, isTab: false, label: 'receiving-feedback' },
-  { skill: CODE_REVIEW, isTab: false, label: 'receiving-code-review' },
+  { skill: CHECK_FAST, isTab: false, label: 'check-fast' },
 ]
 const GHOSTTY_BUTTONS = [
-  { skill: CODE_REVIEW, isTab: true, label: 'Run receiving-code-review in Ghostty tab' },
+  { skill: CHECK_FAST, isTab: true, label: 'Run check-fast in Ghostty tab' },
   { skill: FEEDBACK, isTab: true, label: 'Run receiving-feedback in Ghostty tab' },
-  { skill: CODE_REVIEW, isTab: false, label: 'Run receiving-code-review in bg agent' },
+  { skill: CHECK_FAST, isTab: false, label: 'Run check-fast in bg agent' },
   { skill: FEEDBACK, isTab: false, label: 'Run receiving-feedback in bg agent' },
 ]
 

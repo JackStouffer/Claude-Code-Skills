@@ -7,6 +7,7 @@ Once installed, each skill is invoked under the plugin namespace, e.g. `/jacks-s
 ## Skills
 
 - `jacks-skills:receiving-feedback`: Verify review feedback against the real sources (code, config, docs) before acting on it, reporting a verdict per claim.
+- `jacks-skills:check-fast`: Check feedback adversarially against the real sources, then fix the parts that are true right away, without asking first.
 - `jacks-skills:design-concepts`: Generate genuinely divergent UI/UX design options instead of the same idea under different names.
 - `jacks-skills:executing-plans`: Execute an already-reviewed implementation plan with todo tracking and per-task verification.
 - `jacks-skills:feature-planner`: Write a plan file by breaking down a feature request and then asking a series of questions about the implementation.
@@ -27,11 +28,11 @@ The pane does not take the keyboard by itself. Run `/review-board` to give it th
 
 - **Ignore**: removes the finding from the board.
 - **receiving-feedback**: starts a fresh background session in a new worktree (see below) that runs `/jacks-skills:receiving-feedback` on the finding. The session is in the agents view (`claude agents`).
-- **receiving-code-review**: does the same with `/superpowers:receiving-code-review`.
+- **check-fast**: does the same with `/jacks-skills:check-fast`.
 
 The new session runs `claude-work --bg` if your shell defines `claude-work`, and `claude --bg` if not. It passes on the current session's `--plugin-dir` flags. If the background session does not start, the button starts a background subagent instead: it has its own context and is listed under tasks.
 
-In Ghostty in the terminal, each finding has five buttons: Ignore, then **Run receiving-code-review in Ghostty tab** and **Run receiving-feedback in Ghostty tab**, which open a new Ghostty tab in a new worktree that runs the skill on the finding, then **Run receiving-code-review in bg agent** and **Run receiving-feedback in bg agent**, which start a background session as described above. A rerun of the same review replaces its earlier findings.
+In Ghostty in the terminal, each finding has five buttons: Ignore, then **Run check-fast in Ghostty tab** and **Run receiving-feedback in Ghostty tab**, which open a new Ghostty tab in a new worktree that runs the skill on the finding, then **Run check-fast in bg agent** and **Run receiving-feedback in bg agent**, which start a background session as described above. A rerun of the same review replaces its earlier findings.
 
 Each session or agent that a button starts works in its own git worktree, at `.claude/worktrees/review-<id>`. The worktree is on a new branch, `review/<id>`, made from the current branch and tracking it. The button refuses, with a toast, when no branch is checked out or the working tree has uncommitted or untracked changes, because the worktree starts from the last commit. If `.claude/worktrees/` is not ignored, the button adds it to `.git/info/exclude`. When the work is done, tell the session, or run `/jacks-skills:merge-back` in it. The skill commits the work, merges the current branch in and resolves any conflicts, fast-forwards the current branch, and removes the worktree. If a session ends without merge-back, `/jacks-skills:clean-worktrees` removes its worktree once its work is on the base branch, and asks before it discards work that is not. On desktop, the drafted request runs in the current checkout, with no worktree.
 

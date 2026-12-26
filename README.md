@@ -14,6 +14,7 @@ Once installed, each skill is invoked under the plugin namespace, e.g. `/jacks-s
 - `jacks-skills:plan-fast`: For a small brief with open decisions: investigate the code, ask the open questions before writing any code, then build. All in one session, with no plan file.
 - `jacks-skills:pair-programming`: You write the code, and the agent co-designs, breaks the work into steps, answers questions, and reviews each step when you say it is done.
 - `jacks-skills:plan-splitter`: Break a large implementation plan into smaller, independently executable sub-plans, each leaving the app in a working, verifiable state.
+- `jacks-skills:debug`: Find the root cause of a bug, test failure, or unexpected behavior before proposing a fix. Ported from [superpowers](https://github.com/obra/superpowers).
 - `jacks-skills:test-audit`: Find low-value tests (tests no plausible bug would fail), report a verdict per test, and delete, rewrite, or merge them once approved.
 - `jacks-skills:over-engineering-review`: Review the branch's changes for complexity that exceeds the requirement, fetching the ticket or doc first and verifying each finding with a fresh `over-engineering-verifier` agent.
 - `jacks-skills:fix-merge-conflicts`: Resolve the merge conflicts in the current working tree by combining the intent of both branches — code edits only, no git commands.

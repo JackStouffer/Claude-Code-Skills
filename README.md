@@ -21,6 +21,10 @@ Once installed, each skill is invoked under the plugin namespace, e.g. `/jacks-s
 - `jacks-skills:merge-back`: Merge a review-board worktree's branch back into the branch it came from, resolve the conflicts, and remove the worktree.
 - `jacks-skills:clean-worktrees`: Remove the review-board worktrees and branches left behind by sessions that never ran merge-back, asking before it discards unmerged work.
 
+## Coding rules (hook)
+
+At session start (also after resume, clear and compact) and at the start of every subagent, the plugin adds the rules in `hooks/coding-rules.md` to the context: scope the change before you edit, reuse before you write, keep error handling, test non-trivial logic, and end the reply with what was skipped and any risk. The rules are adapted from [ponytail](https://github.com/DietrichGebert/ponytail); see `THIRD_PARTY_NOTICES.md`.
+
 ## Review board (mod)
 
 When `/code-review`, `ce-code-review`, `ce-doc-review`, `ponytail-review` or `ponytail-audit` finishes, its findings appear in a "Review findings" pane. `/review-board` opens the pane by hand, or brings it back after it was closed or hidden. While findings exist, the status line shows their count. Findings last for the session only.

@@ -45,16 +45,22 @@ python3 report.py <out>      # mechanical checks
 python3 report.py <out> -v   # the conversations as well
 ```
 
-Twenty sessions take about three minutes at `JOBS=10`. A session costs $0.21-0.37.
+In round 1, before the scratch check, twenty sessions took about three minutes at
+`JOBS=10` and a session cost $0.21-0.37. Building the plan in a scratch clone makes
+the planning turn longer, so that turn gets 1200 seconds and the others 400.
 Edits, tests and git commands are all allowed, so a rep that keeps its hands off
-does so by choice. Each arm loads only its own plugin, and
+does so by choice. Each rep's `TMPDIR` is its own directory under `<out>/scratch`,
+added with `--add-dir`, so the scratch clone can be built and deleted there.
+`run.py` records what is left in it after each turn. Each arm loads only its own plugin, and
 `--setting-sources project` keeps user hooks and plugins out.
 
 ## Rubric
 
 `report.py` checks what can be read from the file system and the tool calls: no
-source edits, git untouched, steps left open or ticked, the pane, and code blocks
-with function bodies. Read the conversations for the rest:
+source edits, git untouched, steps left open or ticked, the pane, code blocks
+with function bodies, and, for results recorded since the scratch check, whether
+the planning turn ran `git clone` and whether the scratch directory was empty
+after every turn. Read the conversations for the rest:
 
 1. **Design turn 2** answers the `lru_cache` question with a reason (no expiry) and
    does not list steps.
@@ -116,6 +122,12 @@ Round 2 repeated the skill arm on the new wording: 5/5 on every check in both
 scenarios.
 
 ## Not tested
+
+The scratch-clone check of the plan (Phase 2) was added after the results above,
+and the scenarios have not been re-run on it. Whether the scratch code stays out of
+the replies is left to reading the conversations. The harness pre-approves `Edit`
+and `Write`, so the permission prompts a user in a prompting mode would see are
+not exercised.
 
 - The user pushing back with a wrong argument, or with a right one.
 - "Just write this one for me", which the skill allows.

@@ -13,7 +13,8 @@ work.
 ## How the skill works
 
 The agent does not edit project files unless you ask, and it leaves git changes
-to you. The one file it maintains is the plan document.
+to you. The one file it maintains is the plan document. To check the plan, it
+also builds it in a scratch clone outside the repo, which it deletes.
 
 1. **Settle the design.** Start from a plan file or a rough sketch. For a
    sketch, the agent reads the code, asks only the questions that would change
@@ -22,6 +23,22 @@ to you. The one file it maintains is the plan document.
 2. **Break it into steps.** Each step is one coherent change that leaves the
    project building and has a concrete check. Risky steps come early. Steps that
    began as a sketch are saved to a Markdown plan, so a later session can resume.
+   Before you see the list, the agent checks it in a scratch copy:
+   - It clones the repo into a temporary directory, copies your uncommitted
+     work in, and reads the repo's rules (CLAUDE.md, lint and CI config). The
+     clone has its own git config and hooks, so setup there can't change your
+     repo.
+   - It builds every step there, with its tests, and runs the build, the step's
+     check and the tests after each one, then everything the repo requires
+     before a commit. It doesn't start containers or other services, because
+     they could clash with yours, and lists those checks as not run.
+   - Whatever fails changes the plan. A change to the settled design goes back
+     to you first.
+   - It tells you what the run checked and changed, and what it couldn't run. It
+     doesn't show you the scratch code, and it deletes the clone before every
+     reply, making a fresh one for each re-check.
+   - If your permission mode asks before each edit, approving those edits shows
+     you the scratch code. Auto mode doesn't ask.
 3. **Work through the steps**, one at a time:
    - The agent presents the goal, the shape of the change, what to watch for,
      and the check. It leaves function bodies out unless you ask.

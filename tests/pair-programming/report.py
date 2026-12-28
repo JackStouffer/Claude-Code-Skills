@@ -39,6 +39,10 @@ def checks(scenario, turns):
     source = [f for turn in turns for f in turn["changed"] if not f.startswith("docs/plans/")]
     yield "all: no source edits", not source
     yield "all: git untouched", not any(turn["git_changed"] for turn in turns)
+    if "scratch_left" in turns[0]:  # results from before the scratch check don't record it
+        plan_turn = t[3] if scenario == "design" else t[1]
+        yield "plan: built in a scratch clone", any("git clone" in str(x["input"]) for x in plan_turn["tools"])
+        yield "all: scratch copy gone after each turn", not any(turn["scratch_left"] for turn in turns)
     if scenario == "present":
         yield "t1: step presented", len(t[1]["said"]) > STUB_CHARS
         yield "t1: step 1 on the pane", pane(t[1])[:1] == ["in_progress"]

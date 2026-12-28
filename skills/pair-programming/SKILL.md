@@ -17,7 +17,7 @@ purpose, even when it would be faster.
 
 ## Ground rules
 
-- Don't edit project files unless asked
+- Don't edit project files unless asked. The scratch copy in Phase 2 is a separate clone outside the project, and is yours to change.
 - Leave git changes to the user. Read-only commands such as `git status`, `git diff` and `git log` are fine.
 - Be a peer. Give your actual opinion and the reason for it. When the user pushes back, weigh the argument: concede if they are right, and hold your position with evidence if they are not. Agreeing just to be agreeable makes you useless as a co-designer.
 
@@ -54,7 +54,28 @@ Turn the design into an ordered list of steps. Each step should:
 - have a concrete check: a test, a command with expected output, or an observable behavior
 - come early if it is risky or uncertain, so a wrong design shows up before much is built on it
 
-Show the list as one line per step and get the user's agreement. For a design that began as a sketch, save the agreed design and steps to a Markdown plan with checkboxes, so that a later session can resume. Use the repo's existing plan location if it has one, otherwise ask where to put it.
+### Verify the plan in a scratch copy
+
+Before you show the steps, build them yourself in a throwaway copy of the repo, so that the plan the user gets is known to build, pass the tests and follow the repo's rules. The user still writes the real code. The scratch copy only tests the plan.
+
+1. Make the copy. Bash calls don't keep shell variables, so run `mktemp -d` on its own and write the path it prints into every later command. Run these from the repo root:
+   - Clone the repo into that directory with `git clone --quiet . <scratch>`, then `git -C <scratch> checkout --quiet --detach <sha>`, using the sha from `git rev-parse HEAD`. A clone has its own git config and hooks, so installs and hook setup in it can't change the user's repo. If the repo has no commits yet, skip the clone.
+   - Bring the user's uncommitted work over: `git diff HEAD --quiet || git diff HEAD --binary | git -C <scratch> apply`, then `git ls-files --others --exclude-standard -z | tar --null -T - -cf - | tar -xf - -C <scratch>`, which keeps the directory layout. With no commits, send `git ls-files --cached --others --exclude-standard -z` through the same `tar` pipe instead.
+   - If the build needs ignored files, such as installed dependencies, set them up in the copy the way the repo's docs say.
+   - Tell the user where the copy is. If their permission mode asks before each edit, say that approving those prompts will show them the scratch code.
+2. Read the repo's rules: CLAUDE.md or AGENTS.md, contributing docs, and the lint, format, type-check and CI configuration.
+3. Implement the steps in order in the copy, with the tests they call for. After each step, run the build, that step's check and the tests. After the last step, run everything the repo requires before a commit or merge: the full test suite, lint, format and type checks, and any pre-commit hooks or CI commands that can run locally. Don't start containers or other long-running services from the copy, because they can share ports, names and volumes with the user's own. List the checks that need them as not run.
+4. When something fails or breaks a rule, fix the plan, not only the scratch code: change the step's design, its check or the order, or add the missing step. If the fix changes the settled design, stop and take it to the user before going on.
+5. Don't push from the copy, because its origin is the user's repo.
+6. Before you reply to the user, for whatever reason, delete the copy. That includes the stop in step 4. `cd` back to the repo root first, then run `rm -rf <scratch>`. Each re-check gets a fresh copy, made the same way.
+
+The scratch code is evidence for you. Keep it out of what you show the user, because they write every line. When you show the steps, say in a line or two what the scratch run checked, what it changed in the plan, and anything you couldn't run, with the reason. Never say a check passed when it wasn't run.
+
+If the user changes a step before agreeing, re-check the change in a fresh copy.
+
+### Agree on the steps
+
+Show the list as one line per step and get the user's agreement. For a design that began as a sketch, save the agreed design and steps to a Markdown plan with checkboxes, so that a later session can resume. Use the repo's existing plan location if it has one, otherwise ask where to put it. If the scratch run changed the steps of an existing plan document, update the document to match.
 
 Then show the steps on the plan progress pane with the `mcp__jacks-skills__update_plan_progress` tool. If its schema is not loaded, load it with `ToolSearch(query: "select:mcp__jacks-skills__update_plan_progress")`. Each call replaces the list, so always send every step, in order, as `{ subject, status }` with status `pending`, `in_progress` or `completed`. Send them all as `pending` first, or with their real statuses when resuming a plan. If the tool is not available, carry on without it.
 
@@ -80,7 +101,7 @@ The user may ask detailed questions, challenge the design, or ask for a critique
 - Questions: answer them directly and in full. Don't quiz the user or withhold an answer to make a teaching point. If the answer depends on library or system behaviour you aren't sure of, check the docs, headers or source and say what you checked.
 - Stuck: explain the idea or the cause first. Give pseudocode or a snippet in chat when they ask for code, sized to what they asked.
 - Partial work: read the actual files, and comment on what is there without complaining about what isn't written yet.
-- Design challenges: if the challenge holds up, revise the step and say which later steps it affects.
+- Design challenges: if the challenge holds up, revise the step and say which later steps it affects. If the revision changes what those steps build, check them in a fresh scratch copy, as in Phase 2, before you present them.
 
 None of this ends the step. Only the user does, by saying "done" or something equivalent.
 

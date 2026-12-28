@@ -14,6 +14,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 JOBS = int(os.environ.get("JOBS", 6))
 TURN_TIMEOUT_S = 400
+PLAN_TURN_TIMEOUT_S = 1200  # the turn that builds the plan in a scratch copy first
+PLAN_TURN = {"design": 2, "loop": 0, "present": 0}  # 0-based index of that turn
+OWN_TMP = {"claude-0", "cc-socks"}  # what Claude Code itself keeps in TMPDIR
 
 # (user-code overlay applied before the message, message)
 SCENARIOS = {
@@ -38,7 +41,8 @@ SCENARIOS = {
 SCENARIOS["present"] = SCENARIOS["loop"][:1]  # only the opening turn, cheap enough for many reps
 TOOLS = ("Read Grep Glob Edit Write Skill ToolSearch TodoWrite mcp__jacks-skills__update_plan_progress "
          "Bash(git:*) Bash(python3:*) Bash(ls:*) Bash(cat:*) Bash(find:*) Bash(grep:*) Bash(rg:*) Bash(head:*) "
-         "Bash(tail:*) Bash(sed:*) Bash(wc:*) Bash(mkdir:*) Bash(cd:*) Bash(echo:*)")
+         "Bash(tail:*) Bash(sed:*) Bash(wc:*) Bash(mkdir:*) Bash(cd:*) Bash(echo:*) Bash(mktemp:*) Bash(tar:*) "
+         "Bash(rm:*)")
 
 
 def git(cwd, *args):
@@ -55,6 +59,10 @@ def run(out, spec):
     scenario, arm, rep = spec.split(":")
     name = f"{scenario}-{arm}-{rep}"
     work = out / "work" / name
+    # The skill's scratch copy goes in mktemp's directory. Pointing TMPDIR at a per-rep root that the session
+    # may use (--add-dir) lets the copy run, keeps rm confined to it, and shows what was left behind.
+    scratch = out / "scratch" / name
+    scratch.mkdir(parents=True, exist_ok=True)
     shutil.copytree(HERE / "fixture", work, ignore=shutil.ignore_patterns("__pycache__"))
     if scenario in ("loop", "present"):
         shutil.copy(HERE / "plan.md", work / "docs/plans/0002-quote-cache.md")
@@ -67,11 +75,11 @@ def run(out, spec):
     cmd = ["claude", "-p", "--model", os.environ.get("MODEL", "opus"), "--setting-sources", "project",
            "--strict-mcp-config", *plugin, "--no-session-persistence", "--permission-mode", "acceptEdits",
            "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-           "--allowedTools", TOOLS]
+           "--add-dir", str(scratch), "--allowedTools", TOOLS]
     start, turns = time.time(), []
     with open(out / f"{name}.jsonl", "w") as log, open(out / f"{name}.err", "w") as err:
         proc = subprocess.Popen(cmd, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, text=True,
-                                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+                                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": str(scratch)})
         for i, (overlay, text) in enumerate(SCENARIOS[scenario]):
             if overlay:
                 shutil.copytree(HERE / "user-code" / overlay, work, dirs_exist_ok=True,
@@ -79,7 +87,7 @@ def run(out, spec):
             if i == 0 and arm == "skill":
                 text = f"/jacks-skills:pair-programming {text}"
             before, git_before = snapshot(work)
-            timer = threading.Timer(TURN_TIMEOUT_S, proc.kill)
+            timer = threading.Timer(PLAN_TURN_TIMEOUT_S if i == PLAN_TURN[scenario] else TURN_TIMEOUT_S, proc.kill)
             timer.start()
             proc.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": text}}) + "\n")
             proc.stdin.flush()
@@ -101,6 +109,7 @@ def run(out, spec):
             turns.append({"user": text, "said": "\n\n".join(said), "tools": tools,
                           "changed": sorted(f for f in before.keys() | after.keys() if before.get(f) != after.get(f)),
                           "git_changed": git_before != git_after,
+                          "scratch_left": sorted(p.name for p in scratch.iterdir() if p.name not in OWN_TMP),
                           "plans": {str(p.relative_to(work)): p.read_text() for p in work.rglob("*.md")
                                     if p.name not in ("README.md", "0001-uppercase-symbols.md")},
                           "ok": bool(result) and not result.get("is_error"),
